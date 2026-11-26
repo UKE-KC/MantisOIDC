@@ -4,6 +4,7 @@
     $get_stash = $_SESSION["plugin_MantisOIDC_get_param_stash"];
 
     require_once 'assets/lib/OpenID-Connect-PHP/vendor/autoload.php';
+    require_once __DIR__ . '/../core/oidc_user_api.php';
     use Jumbojett\OpenIDConnectClient;
 
     plugin_register('MantisOIDC');
@@ -25,24 +26,15 @@
 
     $data = $oidc->introspectToken($access_token);
 
-    $user_id = user_get_id_by_name($data->username);
+    $user_id = MantisOIDC_get_or_create_user_id( $oidc, $data );
 
-    $login_success = true;
-
-    # check for disabled account
-    if( !user_is_enabled( $user_id ) ) {
-        $login_success = false;
-    }
-
-    # max. failed login attempts achieved...
-    if( !user_is_login_request_allowed( $user_id ) ) {
-        $login_success = false;
-    }
-
-    # check for anonymous login
-    if( user_is_anonymous( $user_id ) ) {
-        $login_success = false;
-    }
+    // check user
+    $login_success = (
+        false !== $user_id
+        && user_is_enabled( $user_id )
+        && user_is_login_request_allowed( $user_id )
+        && !user_is_anonymous( $user_id )
+    );
 
     // user is not able to access MantisBT. Show error message
     if(false === $login_success) {
