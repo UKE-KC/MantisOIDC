@@ -14,4 +14,5 @@
     plugin_config_set('auto_login', strip_tags(gpc_get_string('auto_login', 'false')) == "auto_login" ? "true" : "false");
 
     form_security_purge( 'plugin_MantisOIDC_config_update' );
-    print_successful_redirect( plugin_page( 'config', true ) );
+    print_header_redirect( plugin_page( 'config', true ) );
+?>
