@@ -1,6 +1,6 @@
 <?php
 
-    require_once 'assets/lib/OpenID-Connect-PHP/vendor/autoload.php';
+    require_once '../vendor/autoload.php';
     use Jumbojett\OpenIDConnectClient;
 
     plugin_register('MantisOIDC');
@@ -14,3 +14,4 @@
     $oidc->setRedirectUrl(config_get('path') . plugin_page('redirect', true));
 
     $oidc->authenticate();
+?>

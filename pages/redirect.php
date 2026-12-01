@@ -3,7 +3,7 @@
     // retrieve the data for the desired page a user wants to access. it is here at the beginning because a successful login will start a new (maybe empty) session
     $get_stash = $_SESSION["plugin_MantisOIDC_get_param_stash"] ?? [];
 
-    require_once 'assets/lib/OpenID-Connect-PHP/vendor/autoload.php';
+    require_once '../vendor/autoload.php';
     require_once 'oidc_user_api.php';
     use Jumbojett\OpenIDConnectClient;
 

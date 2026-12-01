@@ -1,0 +1,8 @@
+{
+    "name": "uke-kc/MantisOIDC",
+    "description": "OpenID Connect plugin",
+    "license": "Apache-2.0",
+    "require": {
+        "jumbojett/openid-connect-php": ">=1.0.0"
+    }
+}
