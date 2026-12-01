@@ -11,6 +11,6 @@
         plugin_config_get('openIDClientSecret' )
     );
 
-    $oidc->setRedirectUrl(substr(config_get('path'), 0, -1).plugin_page( 'redirect'));
+    $oidc->setRedirectUrl(config_get('path') . plugin_page('redirect', true));
 
     $oidc->authenticate();
