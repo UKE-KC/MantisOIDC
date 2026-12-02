@@ -7,17 +7,17 @@ class MantisOIDCPlugin extends MantisPlugin {
 
 	function register() {
 		$this->name        = 'Mantis OpenID-Connect';
-		$this->description = 'Add OpenID-Connect authentication to MantisBT. Fork of GoogleOauth plugin by Alleen Wang wchwch@gmail.com';
+		$this->description = 'Add OIDC authentication to MantisBT. Fork of FSD-Christian-ADM/MantisOIDC.';
 		$this->page        = 'config';
 
-		$this->version  = '0.9';
+		$this->version  = '1.0.1';
 		$this->requires = array(
-			'MantisCore' => '2.0.0',
+			'MantisCore' => '2.29.0',
 		);
 
-		$this->author  = 'FSD-Christian-ADM';
-		$this->contact = '13xisw13yl2@fsd-web.de';
-		$this->url     = 'https://github.com/FSD-Christian-ADM/MantisOIDC';
+		$this->author  = 'odeppe';
+		$this->contact = 'o.deppe@uke.de';
+		$this->url     = 'https://github.com/UKE-KC/MantisOIDC';
 	}
 
 	function init() {
