@@ -3,27 +3,22 @@
     // retrieve the data for the desired page a user wants to access. it is here at the beginning because a successful login will start a new (maybe empty) session
     $get_stash = $_SESSION["plugin_MantisOIDC_get_param_stash"] ?? [];
 
-    require_once '../vendor/autoload.php';
-    require_once 'oidc_user_api.php';
+    require_once dirname(__DIR__) . '/vendor/autoload.php';
+    require_once dirname(__DIR__) . '/core/oidc_user_api.php';
     use Jumbojett\OpenIDConnectClient;
 
     plugin_register('MantisOIDC');
 
-    // we have to so this all over again to access the data in the token
-    $OPENID_CLIENT_ID = plugin_config_get('openIDClientID' );
-
     $oidc = new OpenIDConnectClient(
-        plugin_config_get('openIDAuthURL' ),
-        $OPENID_CLIENT_ID,
-        plugin_config_get('openIDClientSecret' )
+        plugin_config_get('openIDAuthURL'),
+        plugin_config_get('openIDClientID'),
+        plugin_config_get('openIDClientSecret')
     );
-
-    $oidc->setRedirectUrl(config_get('path') . plugin_page('redirect'));
-
+    $oidc->setRedirectUrl(config_get('path') . plugin_page('redirect', true));
+    $oidc->setTokenEndpointAuthMethodsSupported(['client_secret_post']);
     $oidc->authenticate();
 
     $access_token = $oidc->getAccessToken();
-
     $data = $oidc->introspectToken($access_token);
 
     $user_id = MantisOIDC_get_or_create_user_id( $oidc, $data );
@@ -67,7 +62,7 @@
 
     // Obtain the redirect url
     // Example: state=view.php?id=2222
-    $redirect_url = '../../..';
+    $redirect_url = ''; // config_get('path'); // '../../..';
 
     // add get-params if the user was about to access a certain page
     if(!empty($get_stash) && isset($get_stash["return"])) {
@@ -80,7 +75,7 @@
 
         $redirect_url .= $get_stash["return"];
     } else {
-        $redirect_url .= "/index.php";
+        $redirect_url .= 'index.php';
     }
 
     // remove forward-slash from the end (could happen when accessing manage overview page) remove it to prevent a broken URL

@@ -1,6 +1,6 @@
 <?php
 
-    require_once '../vendor/autoload.php';
+    require_once dirname(__DIR__) . '/vendor/autoload.php';
     use Jumbojett\OpenIDConnectClient;
 
     plugin_register('MantisOIDC');
@@ -12,6 +12,6 @@
     );
 
     $oidc->setRedirectUrl(config_get('path') . plugin_page('redirect', true));
-
+    $oidc->setTokenEndpointAuthMethodsSupported(['client_secret_post']);
     $oidc->authenticate();
 ?>
