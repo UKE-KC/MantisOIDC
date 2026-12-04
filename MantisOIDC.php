@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/vendor/autoload.php';
+use Jumbojett\OpenIDConnectClient;
 
 class MantisOIDCPlugin extends MantisPlugin {
 
@@ -49,7 +51,7 @@ class MantisOIDCPlugin extends MantisPlugin {
         if ("true" == plugin_config_get('auto_login', FALSE)) {
             // stash deep link so user can access the desired page after logging in
             $_SESSION["plugin_MantisOIDC_get_param_stash"] = $_GET;
-            print_header_redirect(plugin_page('oidcStart'));
+            print_header_redirect(plugin_page('oidcStart', true));
         } else {
 
         $injected_code = '
@@ -115,4 +117,57 @@ class MantisOIDCPlugin extends MantisPlugin {
         }
 
 	}
+
+  public static function newOidcClient($p_page) {
+    $authUrl = plugin_config_get('openIDAuthURL' );
+    $oidc = new OpenIDConnectClient(
+        $authUrl, 
+        plugin_config_get('openIDClientID' ),
+        plugin_config_get('openIDClientSecret' )
+    );
+    $oidcConfigFile = '/openid-configuration.json';
+    $param = json_decode(file_get_contents($oidcConfigFile), true);
+    $oidc->providerConfigParam($param);
+    $oidc->setRedirectUrl(config_get('path') . plugin_page($p_page, true));
+    $oidc->setTokenEndpointAuthMethodsSupported(['client_secret_post']);
+    return $oidc;
+  }
+
+  public static function render_progress_page( $p_message, $p_url, $p_mode) {
+    assert($p_mode == 'ajax' or $p_mode == 'redirect', 'bad mode parameter');
+    // Prevent caching of intermediate auth pages
+    header('Cache-Control: no-store, no-cache, must-revalidate');
+    header('Content-Type: text/html; charset=utf-8');
+    $message = htmlspecialchars($p_message, ENT_QUOTES, 'UTF-8');
+    $url = htmlspecialchars(config_get('path') . $p_url, ENT_QUOTES, 'UTF-8');
+    $js = htmlspecialchars(plugin_file('redirect.js'), ENT_QUOTES, 'UTF-8');
+    ?>
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <title>Signing in...</title>
+        <script src="<?php echo $js; ?>"></script>
+        <style>
+          body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: #f5f5f5; color: #333; }
+          .card { background: #fff; padding: 2rem 3rem; border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); text-align: center; }
+        </style>
+      </head>
+      <body>
+        <div class="card">
+          <p id="oidc-status" data-<?php echo $p_mode; ?>-url="<?php echo $url; ?>">
+            <?php echo $message; ?>
+          </p>
+        </div>
+      </body>
+    </html>
+    <?php
+    if ('redirect' == $p_mode) {
+      // Force PHP/Webserver to send the HTML to the browser immediately
+      while( ob_get_level() > 0 ) {
+          ob_end_flush();
+      }
+      flush();
+    }
+  }
 }
+?>

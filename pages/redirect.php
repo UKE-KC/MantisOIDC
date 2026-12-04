@@ -1,21 +1,30 @@
 <?php
+//  require_once dirname(__DIR__) . '/vendor/autoload.php';
+    require_once dirname(__DIR__) . '/core/oidc_user_api.php';
+
+//  use Jumbojett\OpenIDConnectClient;
+
+// Check if this is the initial browser redirect from the IdP or our background fetch()
+$t_is_ajax = isset( $_SERVER['HTTP_X_REQUESTED_WITH'] )
+    && strtolower( $_SERVER['HTTP_X_REQUESTED_WITH'] ) === 'xmlhttprequest';
+
+if( !$t_is_ajax ) {
+    // 1. Paint the loading screen immediately while preserving ?code=...&state=... in the URL
+    MantisOIDCPlugin::render_progress_page('… authenticating …', $_SERVER['REQUEST_URI'], 'ajax');
+    exit;
+}
+
+// 2. Background fetch() request: run the actual OIDC exchange & MantisBT login
+header( 'Content-Type: application/json; charset=utf-8' );
+header( 'Cache-Control: no-store, no-cache, must-revalidate' );
+
+try {
+    plugin_register('MantisOIDC');
 
     // retrieve the data for the desired page a user wants to access. it is here at the beginning because a successful login will start a new (maybe empty) session
     $get_stash = $_SESSION["plugin_MantisOIDC_get_param_stash"] ?? [];
 
-    require_once dirname(__DIR__) . '/vendor/autoload.php';
-    require_once dirname(__DIR__) . '/core/oidc_user_api.php';
-    use Jumbojett\OpenIDConnectClient;
-
-    plugin_register('MantisOIDC');
-
-    $oidc = new OpenIDConnectClient(
-        plugin_config_get('openIDAuthURL'),
-        plugin_config_get('openIDClientID'),
-        plugin_config_get('openIDClientSecret')
-    );
-    $oidc->setRedirectUrl(config_get('path') . plugin_page('redirect', true));
-    $oidc->setTokenEndpointAuthMethodsSupported(['client_secret_post']);
+    $oidc = MantisOIDCPlugin::newOidcClient('redirect');
     $oidc->authenticate();
 
     $access_token = $oidc->getAccessToken();
@@ -33,7 +42,7 @@
 
     // user is not able to access MantisBT. Show error message
     if(false === $login_success) {
-
+/*
         layout_login_page_begin();
         echo '<div class="col-md-offset-3 col-md-6 col-sm-10 col-sm-offset-1">
                 <div class="login-container">
@@ -45,9 +54,14 @@
               </div>';
 
         layout_login_page_end();
-
-        return false;
-
+*/
+        echo json_encode( array(
+          'error' => sprintf(
+            plugin_lang_get('user_not_available'),
+            string_html_specialchars(config_get_global('webmaster_email'))
+          )
+        ));
+        exit;
     }
 
 
@@ -80,4 +94,18 @@
 
     // remove forward-slash from the end (could happen when accessing manage overview page) remove it to prevent a broken URL
     // sanitize because Mantis sometimes provides a raw-encoded string (e.g. for manage_overview_page) that needs to be decoded before
-    print_header_redirect( string_sanitize_url(rtrim($redirect_url, "/")) );
+
+    $redirect_url = string_sanitize_url(rtrim($redirect_url, "/"));
+    echo json_encode( array(
+        'redirect' => $redirect_url
+    ) );
+} catch( Exception $e ) {
+    http_response_code( 400 );
+    echo json_encode( array(
+      'error' => $e->getMessage(),
+      'file' => $e->getFile(),
+      'line' => $e->getLine()
+    ) );
+}
+exit;
+?>
