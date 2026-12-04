@@ -71,7 +71,7 @@ try {
     }
   }
   else {
-    $redirectUrl = get_config('path').'/index.php';
+    $redirectUrl = config_get('path').'/index.php';
   }
   $redirectUrl = string_sanitize_url(rtrim($redirectUrl, '/'));
   echo json_encode(array(
