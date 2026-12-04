@@ -45,9 +45,9 @@ class MantisOIDCPlugin extends MantisPlugin {
     if (!in_array($this->current_page, $this->cmv_pages)) {
       return '';
     }
-    if ("true" == plugin_config_get('auto_login', false)) {
+    if ('true' == plugin_config_get('auto_login', false)) {
       // stash deep link so user can access the desired page after logging in
-      $_SESSION["plugin_MantisOIDC_get_param_stash"] = $_GET;
+      $_SESSION['plugin_MantisOIDC_get_param_stash'] = $_GET;
       print_header_redirect(plugin_page('oidcStart', true));
     } else {
       return '
@@ -93,7 +93,7 @@ class MantisOIDCPlugin extends MantisPlugin {
             background-color: #006888;
           }
         </style>
-        <script type="text/javascript" src="' . plugin_file("plugin.js") . '"></script>
+        <script type="text/javascript" src="' . plugin_file('plugin.js') . '"></script>
       ';
     }
   }
@@ -103,7 +103,7 @@ class MantisOIDCPlugin extends MantisPlugin {
     $secretFile = plugin_config_get('secretFile');
     $param = json_decode(file_get_contents($oidcConfigFile) , true);
     if ($param['end_session_endpoint'] ?? false) {
-      $param['end_session_endpoint'] = $param['issuer']."/logout";
+      $param['end_session_endpoint'] = $param['issuer'].'/logout';
     }
 
     $oidc = new OpenIDConnectClient(

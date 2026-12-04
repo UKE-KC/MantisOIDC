@@ -20,7 +20,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate');
 try {
   plugin_register('MantisOIDC');
 
-  $stash = $_SESSION["plugin_MantisOIDC_get_param_stash"] ?? [];
+  $stash = $_SESSION['plugin_MantisOIDC_get_param_stash'] ?? [];
 
   $oidc = MantisOIDCPlugin::newOidcClient('redirect');
   $oidc->authenticate();
@@ -64,16 +64,16 @@ try {
   auth_set_tokens($userID);
 
   // add get-params if the user was about to access a certain page
-  if (!empty($stash) && isset($stash["return"])) {
-    $redirectUrl = $stash["return"];
+  if (!empty($stash) && isset($stash['return'])) {
+    $redirectUrl = $stash['return'];
     if (substr($redirectUrl, 0, 1) != '/') {
-      $redirectUrl = "/".$redirectUrl;
+      $redirectUrl = '/'.$redirectUrl;
     }
   }
   else {
     $redirectUrl = get_config('path').'/index.php';
   }
-  $redirectUrl = string_sanitize_url(rtrim($redirectUrl, "/"));
+  $redirectUrl = string_sanitize_url(rtrim($redirectUrl, '/'));
   echo json_encode(array(
     'redirect' => $redirectUrl
   ));
