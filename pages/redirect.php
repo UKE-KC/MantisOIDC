@@ -24,7 +24,7 @@ try {
 
   $oidc = MantisOIDCPlugin::newOidcClient('redirect');
   $oidc->authenticate();
-  $data = $oidc->introspectToken($oidc->getAccessToken(););
+  $data = $oidc->introspectToken($oidc->getAccessToken());
   $userID = MantisOIDC_get_or_create_user_id($oidc, $data);
 
   // check user
