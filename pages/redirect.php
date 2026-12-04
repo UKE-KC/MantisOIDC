@@ -29,10 +29,10 @@ try {
 
   // check user
   if (
-    false !== $userID && 
-    user_is_enabled($userID) &&
-    user_is_login_request_allowed($userID) &&
-    !user_is_anonymous($userID)
+    false == $userID ||
+    ! user_is_enabled($userID) ||
+    ! user_is_login_request_allowed($userID) ||
+    user_is_anonymous($userID)
   ) {
     /*
       layout_login_page_begin();
